@@ -45,6 +45,21 @@ let tests =
         Expect.equal (KeyBinding.handleKey bindings (charKey 'Q') false) None "upper case Q is unbound"
       }
 
+      test "a Ctrl key needs the modifier" {
+        let bindings = [
+          KeyBinding.dynamic (CtrlKey ConsoleKey.W) (fun () -> {
+            Description = "switch"
+            Message = Some Up
+          })
+        ]
+
+        let press char control =
+          ConsoleKeyInfo(char, ConsoleKey.W, false, false, control)
+
+        Expect.equal (KeyBinding.handleKey bindings (press '\023' true) ()) (Some Up) "Ctrl+W"
+        Expect.equal (KeyBinding.handleKey bindings (press 'w' false) ()) None "plain w"
+      }
+
       test "unbound key yields None" { Expect.equal (KeyBinding.handleKey bindings (charKey 'x') false) None "unbound" }
 
       test "disabled binding yields None" {
@@ -76,10 +91,18 @@ let tests =
         Expect.equal (KeyTrigger.toKeyPress (SpecialKey ConsoleKey.Spacebar)).Key Key.Space "space"
       }
 
+      test "toKeyPress carries the Ctrl modifier" {
+        let press = KeyTrigger.toKeyPress (CtrlKey ConsoleKey.W)
+        Expect.equal press.Character (Nullable 'w') "letter"
+        Expect.equal press.Modifiers Spectre.Tui.App.KeyModifier.Ctrl "modifier"
+        Expect.equal (KeyTrigger.toKeyPress (CtrlKey ConsoleKey.Home)).Key Key.Home "special key"
+      }
+
       test "displayName" {
         Expect.equal (KeyTrigger.displayName (CharKey 'x')) "x" "char as bound"
         Expect.equal (KeyTrigger.displayName (SpecialKey ConsoleKey.Escape)) "Esc" "escape"
         Expect.equal (KeyTrigger.displayName (SpecialKey ConsoleKey.PageDown)) "PgDn" "page down"
+        Expect.equal (KeyTrigger.displayName (CtrlKey ConsoleKey.W)) "Ctrl+W" "ctrl"
       }
     ]
   ]

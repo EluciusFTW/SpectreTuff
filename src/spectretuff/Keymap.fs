@@ -6,14 +6,17 @@ open Spectre.Tui
 type KeyTrigger =
   | CharKey of char
   | SpecialKey of ConsoleKey
+  /// The key pressed together with Ctrl, e.g. `CtrlKey ConsoleKey.W`.
+  | CtrlKey of ConsoleKey
 
 module KeyTrigger =
   let matches (key: ConsoleKeyInfo) =
     function
     | CharKey c -> key.KeyChar = c
     | SpecialKey k -> key.Key = k
+    | CtrlKey k -> key.Key = k && key.Modifiers.HasFlag ConsoleModifiers.Control
 
-  let toKeyPress =
+  let rec toKeyPress =
     function
     | CharKey c -> Spectre.Tui.App.KeyPress.For c
     | SpecialKey ConsoleKey.UpArrow -> Spectre.Tui.App.KeyPress.For Key.Up
@@ -31,12 +34,23 @@ module KeyTrigger =
     | SpecialKey ConsoleKey.PageDown -> Spectre.Tui.App.KeyPress.For Key.PageDown
     | SpecialKey ConsoleKey.Spacebar -> Spectre.Tui.App.KeyPress.For Key.Space
     | SpecialKey _ -> Spectre.Tui.App.KeyPress.For Key.None
+    | CtrlKey k ->
+      let press =
+        match k >= ConsoleKey.A && k <= ConsoleKey.Z with
+        | true -> toKeyPress (CharKey(Char.ToLowerInvariant(char k)))
+        | false -> toKeyPress (SpecialKey k)
+
+      Spectre.Tui.App.KeyPress(
+        Key = press.Key,
+        Character = press.Character,
+        Modifiers = Spectre.Tui.App.KeyModifier.Ctrl
+      )
 
   // Names keys the way Spectre.Tui's help bar does, for key hints spelled out
   // inside a dialog — except for the casing of character keys, which the footer
   // uppercases. Matching is case-sensitive (see `matches`), so a binding on 's'
   // shown as [S] advertises a key that does nothing; the case as bound wins.
-  let displayName =
+  let rec displayName =
     function
     | CharKey c -> string c
     | SpecialKey ConsoleKey.UpArrow -> "↑"
@@ -55,6 +69,7 @@ module KeyTrigger =
     | SpecialKey ConsoleKey.PageUp -> "PgUp"
     | SpecialKey ConsoleKey.PageDown -> "PgDn"
     | SpecialKey k -> string k
+    | CtrlKey k -> "Ctrl+" + displayName (SpecialKey k)
 
 type KeyAction<'Msg> = {
   Description: string
