@@ -21,3 +21,8 @@ jobs:
         dotnet-version: 10.0.x
     - name: Build
       run: dotnet build
+    - name: Test
+      run: |
+        for project in tests/*/; do
+          dotnet run --no-build --project "$project"
+        done

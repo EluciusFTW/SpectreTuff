@@ -20,6 +20,7 @@
   <Folder Name="/src/spectretuff/" />
   <Folder Name="/tests/">
     <Project Path="tests/SpectreTuff.Tests/SpectreTuff.Tests.fsproj" />
+    <Project Path="tests/SpectreTuff.Elmish.Tests/SpectreTuff.Elmish.Tests.fsproj" />
   </Folder>
   <Project Path="src/spectretuff-cli/SpectreTuff.Cli.fsproj">
     <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
