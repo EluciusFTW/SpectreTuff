@@ -35,6 +35,11 @@
 
   <ItemGroup>
     <Compile Include="Subscriptions.fs" />
+    <Compile Include="Loop.fs" />
     <Compile Include="Tui.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SpectreTuff.Elmish.Tests" />
   </ItemGroup>
 </Project>

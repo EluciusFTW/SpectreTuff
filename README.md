@@ -23,7 +23,7 @@ KeyBinding.toKeyMap bindings model      // IKeyMap for the help widget
 ```
 
 ## Elmish
-The `EluciusFTW.SpectreTuff.Elmish` package runs an [Elmish](https://github.com/elmish/elmish) program on SpectreTuff. It sets up the terminal, serializes rendering and handles exiting. A minimal app that shows the last key pressed:
+The `EluciusFTW.SpectreTuff.Elmish` package runs an [Elmish](https://github.com/elmish/elmish) program on SpectreTuff. It sets up and restores the terminal, runs all updates and drawing on one thread, and handles exiting. A minimal app that shows the last key pressed:
 
 ```fsharp
 open System
@@ -51,6 +51,10 @@ Program.mkProgram init update view
 ```
 
 For periodic updates, add `Subscriptions.tick (TimeSpan.FromSeconds 1.0) Tick` to the subscriptions. To forward a child component's subscriptions to its parent, use Elmish's `Sub.map "child" ChildMsg childSubs`.
+
+`Tui.run` ends on `TuiCmd.exit`, on Elmish's `Program.withTermination`, and on Ctrl+C or SIGTERM. Each way stops the subscriptions, calls the termination handler and restores the terminal.
+
+Dispatching is safe from any thread. An exception in the view ends the application; one in `update` goes to the program's error handler (`Program.withErrorHandler`) and the application continues. Elmish's default handler writes to stderr, which is held back while the application runs and shown once it has ended.
 
 ## Versioning
 We are using [NerdBank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) and follow the version scheme: `<major>.<minor>.<git-depth>` for out releases.

@@ -1,16 +1,14 @@
 namespace SpectreTuff.Elmish
 
 open System
+open System.IO
+open System.Runtime.InteropServices
 open System.Threading
 open Elmish
 open Spectre.Tui
 
-module internal ExitSignal =
-  // One TUI runs per process; `Tui.run` replaces the signal on every start.
-  let mutable current = new ManualResetEventSlim false
-
 module TuiCmd =
-  /// Ends the application started with `Tui.run`.
+  // Ends the application started with `Tui.run`.
   let exit<'msg> : Cmd<'msg> = Cmd.ofEffect (fun _ -> ExitSignal.current.Set())
 
 module Tui =
@@ -23,27 +21,58 @@ module Tui =
     Console.Write "\x1b[?1049h"
     Console.Out.Flush()
 
-  /// Runs the program in the terminal and blocks until `TuiCmd.exit` is dispatched.
-  /// The program's view returns the widget to draw (any IWidget); drawing is serialized, since
-  /// subscriptions may dispatch from thread-pool threads and the terminal is not thread-safe.
-  let run (program: Program<unit, 'model, 'msg, #IWidget>) =
-    let exitSignal = new ManualResetEventSlim false
-    ExitSignal.current <- exitSignal
+  // Text written to stderr while the TUI is shown would end up on top of it, so it is held back
+  // until disposal. A redirected stderr doesn't reach the screen and is left alone.
+  let private holdErrorOutput () =
+    match Console.IsErrorRedirected with
+    | true -> {
+        new IDisposable with
+          member _.Dispose() =
+            ()
+      }
+    | false ->
+      let original = Console.Error
+      let held = new StringWriter()
+      Console.SetError held
 
-    let terminal = Terminal.Create()
+      {
+        new IDisposable with
+          member _.Dispose() =
+            Console.SetError original
+            original.Write(held.ToString())
+      }
+
+  // The first signal exits gracefully. A second one is not cancelled and kills the process,
+  // in case an update is stuck and the loop can't react.
+  let private exitOn signal (exitSignal: ManualResetEventSlim) =
+    PosixSignalRegistration.Create(
+      signal,
+      fun context ->
+        context.Cancel <- not exitSignal.IsSet
+        exitSignal.Set()
+    )
+
+  let private runInTerminal exitSignal program =
+    use _ = holdErrorOutput ()
+    use terminal = Terminal.Create()
+    use _ = exitOn PosixSignal.SIGINT exitSignal
+    use _ = exitOn PosixSignal.SIGTERM exitSignal
     reenterAltScreen ()
 
-    let renderer = Renderer terminal
-    renderer.NoTargetFps()
+    Loop.run terminal exitSignal program
 
-    let view = Program.view program
-    let renderLock = obj ()
-
-    let draw model dispatch =
-      lock renderLock (fun () -> renderer.Draw(fun ctx _ -> ctx.Render(view model dispatch :> IWidget)))
-
-    program |> Program.withSetState draw |> Program.run
-
-    exitSignal.Wait()
-    terminal.Dispose()
-    Console.Clear()
+  /// Runs the program in the terminal and blocks until `TuiCmd.exit` is executed, the program
+  /// terminates (`Program.withTermination`) or the process is asked to stop (e.g. by Ctrl+C).
+  /// In each case the subscriptions are stopped, the termination handler is called and the terminal
+  /// is restored. The program's view returns the widget to draw (any IWidget).
+  ///
+  /// Updates and drawing happen on the calling thread only; dispatching is safe from any thread.
+  /// An exception in the view ends the application. One in an update goes to the program's error
+  /// handler; Elmish's default handler writes to stderr, which is shown after the application ended.
+  let run (program: Program<unit, 'model, 'msg, #IWidget>) =
+    // .NET reports an unhandled exception before it runs any cleanup, so the report would vanish with
+    // the alt-screen. Rethrowing from here restores the terminal first.
+    try
+      runInTerminal (ExitSignal.renew ()) program
+    with _ ->
+      reraise ()

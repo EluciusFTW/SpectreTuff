@@ -9,17 +9,16 @@ open Elmish
 let private keyListener (dispatch: ConsoleKeyInfo -> unit) =
   let cts = new CancellationTokenSource()
 
-  let rec loop () =
+  // Sleeps only when no key is waiting, so pasted text isn't slowed down.
+  let loop =
     async {
-      match Console.KeyAvailable with
-      | true -> dispatch (Console.ReadKey true)
-      | false -> ()
-
-      do! Async.Sleep 10
-      do! loop ()
+      while true do
+        match Console.KeyAvailable with
+        | true -> dispatch (Console.ReadKey true)
+        | false -> do! Async.Sleep 10
     }
 
-  Async.Start(loop (), cts.Token)
+  Async.Start(loop, cts.Token)
 
   {
     new IDisposable with
