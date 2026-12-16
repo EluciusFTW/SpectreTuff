@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "src/spectretuff-cli/**"
+      - "src/tuff-edit/**"
       - "README.md"
       - "assets/**"
       - ".github/**"

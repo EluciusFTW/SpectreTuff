@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>tuff-edit</AssemblyName>
+    <RootNamespace>TuffEdit</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Buffer.fs" />
+    <Compile Include="FileTree.fs" />
+    <Compile Include="Viewport.fs" />
+    <Compile Include="Model.fs" />
+    <Compile Include="Keys.fs" />
+    <Compile Include="Commands.fs" />
+    <Compile Include="Update.fs" />
+    <Compile Include="Views/Theme.fs" />
+    <Compile Include="Views/Panel.fs" />
+    <Compile Include="Views/EditorView.fs" />
+    <Compile Include="Views/TreeView.fs" />
+    <Compile Include="Views/StatusLine.fs" />
+    <Compile Include="Views/KeysPopup.fs" />
+    <Compile Include="Views/AppView.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\spectretuff\SpectreTuff.fsproj" />
+    <ProjectReference Include="..\spectretuff-elmish\SpectreTuff.Elmish.fsproj" />
+  </ItemGroup>
+
+</Project>
