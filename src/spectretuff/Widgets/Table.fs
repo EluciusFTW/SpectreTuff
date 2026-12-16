@@ -1,81 +1,82 @@
-[<AutoOpen>]
-module SpectreTuff.Widgets.Tables
+namespace SpectreTuff.Widgets
 
 open Spectre.Tui
 open System.Collections.Generic
 open SpectreTuff.Look
 
-// Column
+[<RequireQualifiedAccess>]
+module TableColumn =
+  let withWidth width (column: TableColumn) =
+    column.Width <- width
+    column
 
-let tableColumn (header: string) =
-  TableColumn(TextLine(TextSpan header))
+  let withHorizontalAlignment alignment (column: TableColumn) =
+    column.Alignment <- alignment
+    column
 
-let withWidth width (column: TableColumn) =
-  column.Width <- width
-  column
+  let withVerticalAlignment alignment (column: TableColumn) =
+    column.VerticalAlignment <- alignment
+    column
 
-let withHorizontalAlignment alignment (column: TableColumn) =
-  column.Alignment <- alignment
-  column
+  let withWrap wrap (column: TableColumn) =
+    column.Wrap <- wrap
+    column
 
-let withVerticalAlignment alignment (column: TableColumn) =
-  column.VerticalAlignment <- alignment
-  column
+[<RequireQualifiedAccess>]
+module Table =
+  let withHighlightLook look (table: TableWidget<'t>) =
+    table.HighlightStyle <- toStyle look
+    table
 
-let withWrap wrap (column: TableColumn) =
-  column.Wrap <- wrap
-  column
+  let withHeaderLook look (table: TableWidget<'t>) =
+    table.HeaderStyle <- toStyle look
+    table
 
-// Widget
+  let showHeader (table: TableWidget<'t>) =
+    table.ShowHeader <- true
+    table
 
-let table (columns: TableColumn seq) (rows: 't seq) =
-  let widget = TableWidget<'t>(List<'t> rows)
-  widget.Columns.AddRange columns
-  widget
+  let hideHeader (table: TableWidget<'t>) =
+    table.ShowHeader <- false
+    table
 
-let withHighlightLook look (table: TableWidget<'t>) =
-  table.HighlightStyle <- toStyle look
-  table
+  let showSeparator (table: TableWidget<'t>) =
+    table.ShowSeparator <- true
+    table
 
-let withHeaderLook look (table: TableWidget<'t>) =
-  table.HeaderStyle <- toStyle look
-  table
+  let hideSeparator (table: TableWidget<'t>) =
+    table.ShowSeparator <- false
+    table
 
-let showHeader (table: TableWidget<'t>) =
-  table.ShowHeader <- true
-  table
+  let withColumnSpacing spacing (table: TableWidget<'t>) =
+    table.ColumnSpacing <- spacing
+    table
 
-let hideHeader (table: TableWidget<'t>) =
-  table.ShowHeader <- false
-  table
+  let withSelectedIndex (index: int option) (table: TableWidget<'t>) =
+    table.SelectedIndex <-
+      match index with
+      | Some i -> System.Nullable i
+      | None -> System.Nullable()
 
-let showSeparator (table: TableWidget<'t>) =
-  table.ShowSeparator <- true
-  table
+    table
 
-let hideSeparator (table: TableWidget<'t>) =
-  table.ShowSeparator <- false
-  table
+  let wrapAround (table: TableWidget<'t>) =
+    table.WrapAround <- true
+    table
 
-let withColumnSpacing spacing (table: TableWidget<'t>) =
-  table.ColumnSpacing <- spacing
-  table
+  let noWrapAround (table: TableWidget<'t>) =
+    table.WrapAround <- false
+    table
 
-let withSelectedIndex (index: int option) (table: TableWidget<'t>) =
-  table.SelectedIndex <-
-    match index with
-    | Some i -> System.Nullable i
-    | None -> System.Nullable()
+  let selectedIndex index table =
+    withSelectedIndex (Some index) table
 
-  table
+[<AutoOpen>]
+module TableConstructors =
+  let tableColumn (header: string) =
+    TableColumn(TextLine(TextSpan header))
 
-let wrapAround (table: TableWidget<'t>) =
-  table.WrapAround <- true
-  table
-
-let noWrapAround (table: TableWidget<'t>) =
-  table.WrapAround <- false
-  table
-
-let selectedIndex index table =
-  withSelectedIndex (Some index) table
+  let table (columns: TableColumn seq) (rows: 't seq) =
+    let widget = TableWidget<'t>(List<'t> rows)
+    widget.Columns.AddRange columns
+    widget

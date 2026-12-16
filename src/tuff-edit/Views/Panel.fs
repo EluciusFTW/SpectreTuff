@@ -12,7 +12,7 @@ let framed title focused content =
     | true -> focusColor
     | false -> blurColor
 
-  box (Look.fromColor color) |> withTitle title |> withInnerWidget content :> IWidget
+  box (Look.fromColor color) |> Box.withTitle title |> Box.withInnerWidget content :> IWidget
 
-let boxed title focused lines =
+let boxed title focused (lines: TextLine list) =
   framed title focused (paragraph lines)

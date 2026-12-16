@@ -4,6 +4,23 @@ _Spectre Tui for F#_ - A thin, opinionated wrapper around [Spectre.Tui](https://
 > [!WARNING]
 > This library, as well as Spectre.Tui is currently under construction and may change at any time.  
 
+## Widgets
+Opening `SpectreTuff.Widgets` gives you a function to create each widget, such as `paragraph`, `table` or `textBox`. Everything else about a widget is in a module of its own:
+
+```fsharp
+open SpectreTuff
+open SpectreTuff.Widgets
+
+paragraph "Nothing here yet." |> Paragraph.withLook (Look.fromColor Color.Grey)
+
+table [ tableColumn "Name" |> TableColumn.withWrap true ] rows
+|> Table.withSelectedIndex (Some 0)
+```
+
+`paragraph` takes a string or a sequence of lines; for markup there is `Paragraph.ofMarkup`.
+
+The module for `list` is called `ListWidget`, to keep it apart from F#'s own `List`.
+
 ## Key bindings
 `SpectreTuff.Keymap` lets one list of bindings drive both input handling and the help bar, so a key and its description can't drift apart:
 
