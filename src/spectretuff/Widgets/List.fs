@@ -1,5 +1,4 @@
-[<AutoOpen>]
-module SpectreTuff.Widgets.Lists
+namespace SpectreTuff.Widgets
 
 open Spectre.Console
 open Spectre.Tui
@@ -17,32 +16,36 @@ type ListItem(text: string) =
 
       Text(LineExtensions.FromString(text, style))
 
-let list<'t when 't :> IListWidgetItem> (items: 't seq) =
-  ListWidget<'t>(List<'t>(items))
+[<RequireQualifiedAccess>]
+module ListWidget =
+  let withHighlightLook look (list: ListWidget<'t>) =
+    list.HighlightStyle <- toStyle look
+    list
 
-let withHighlightLook look (list: ListWidget<'t>) =
-  list.HighlightStyle <- toStyle look
-  list
+  let withHighlightSymbol symbol (list: ListWidget<'t>) =
+    list.HighlightSymbol <- symbol
+    list
 
-let withHighlightSymbol symbol (list: ListWidget<'t>) =
-  list.HighlightSymbol <- symbol
-  list
+  let withSelectedIndex (index: int option) (list: ListWidget<'t>) =
+    list.SelectedIndex <-
+      match index with
+      | Some i -> System.Nullable i
+      | None -> System.Nullable()
 
-let withSelectedIndex (index: int option) (list: ListWidget<'t>) =
-  list.SelectedIndex <-
-    match index with
-    | Some i -> System.Nullable i
-    | None -> System.Nullable()
+    list
 
-  list
+  let wrapAround (list: ListWidget<'t>) =
+    list.WrapAround <- true
+    list
 
-let wrapAround (list: ListWidget<'t>) =
-  list.WrapAround <- true
-  list
+  let noWrapAround (list: ListWidget<'t>) =
+    list.WrapAround <- false
+    list
 
-let noWrapAround (list: ListWidget<'t>) =
-  list.WrapAround <- false
-  list
+  let selectedIndex index list =
+    withSelectedIndex (Some index) list
 
-let selectedIndex index list =
-  withSelectedIndex (Some index) list
+[<AutoOpen>]
+module ListConstructors =
+  let list<'t when 't :> IListWidgetItem> (items: 't seq) =
+    ListWidget<'t>(List<'t>(items))

@@ -46,6 +46,6 @@ let widget model = {
       }
 
       popup (min width ctx.Viewport.Width) (min height ctx.Viewport.Height)
-      |> withPopupContent (Panel.framed "Keys" true content)
+      |> Popup.withContent (Panel.framed "Keys" true content)
       |> ctx.Render
 }

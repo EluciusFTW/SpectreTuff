@@ -1,31 +1,35 @@
-[<AutoOpen>]
-module SpectreTuff.Widgets.Paragraphs
+namespace SpectreTuff.Widgets
 
 open Spectre.Tui
 open System.Collections.Generic
 open SpectreTuff.Look
 
-let paragraph (lines: TextLine seq) =
-  Paragraph(List<TextLine> lines)
+[<RequireQualifiedAccess>]
+module Paragraph =
+  let ofMarkup text =
+    ParagraphExtensions.FromMarkup text
 
-let ofString text =
-  ParagraphExtensions.FromString text
+  let withLook look (paragraph: Paragraph) =
+    paragraph.Style <- toStyle look
+    paragraph
 
-let ofMarkup text =
-  ParagraphExtensions.FromMarkup text
+  let withHorizontalAlignment alignment (paragraph: Paragraph) =
+    paragraph.Alignment <- alignment
+    paragraph
 
-let withLook look (paragraph: Paragraph) =
-  paragraph.Style <- toStyle look
-  paragraph
+  let withVerticalAlignment alignment (paragraph: Paragraph) =
+    paragraph.VerticalAlignment <- alignment
+    paragraph
 
-let withHorizontalAlignment alignment (paragraph: Paragraph) =
-  paragraph.Alignment <- alignment
-  paragraph
+  let withOverflow overflow (paragraph: Paragraph) =
+    paragraph.Overflow <- overflow
+    paragraph
 
-let withVerticalAlignment alignment (paragraph: Paragraph) =
-  paragraph.VerticalAlignment <- alignment
-  paragraph
+// A type instead of a module, because only methods can be overloaded.
+[<AutoOpen>]
+type ParagraphConstructors =
+  static member paragraph(lines: TextLine seq) =
+    Paragraph(List<TextLine> lines)
 
-let withOverflow overflow (paragraph: Paragraph) =
-  paragraph.Overflow <- overflow
-  paragraph
+  static member paragraph(text: string) =
+    ParagraphExtensions.FromString text

@@ -1,9 +1,10 @@
-[<AutoOpen>]
-module SpectreTuff.Widgets.Spinners
+namespace SpectreTuff.Widgets
 
 open Spectre.Tui
 
-let spinner (kind: SpinnerKind) =
-  let widget = SpinnerWidget()
-  widget.Kind <- kind
-  widget
+[<AutoOpen>]
+module SpinnerConstructors =
+  let spinner (kind: SpinnerKind) =
+    let widget = SpinnerWidget()
+    widget.Kind <- kind
+    widget
