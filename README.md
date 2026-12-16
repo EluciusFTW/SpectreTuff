@@ -22,6 +22,8 @@ KeyBinding.handleKey bindings key model // ConsoleKeyInfo -> 'Msg option
 KeyBinding.toKeyMap bindings model      // IKeyMap for the help widget
 ```
 
+A trigger is a `CharKey 'k'`, a `SpecialKey ConsoleKey.UpArrow` or a `CtrlKey ConsoleKey.W`.
+
 ## Elmish
 The `EluciusFTW.SpectreTuff.Elmish` package runs an [Elmish](https://github.com/elmish/elmish) program on SpectreTuff. It sets up and restores the terminal, runs all updates and drawing on one thread, and handles exiting. A minimal app that shows the last key pressed:
 
@@ -55,6 +57,8 @@ For periodic updates, add `Subscriptions.tick (TimeSpan.FromSeconds 1.0) Tick` t
 `Tui.run` ends on `TuiCmd.exit`, on Elmish's `Program.withTermination`, and on Ctrl+C or SIGTERM. Each way stops the subscriptions, calls the termination handler and restores the terminal.
 
 Dispatching is safe from any thread. An exception in the view ends the application; one in `update` goes to the program's error handler (`Program.withErrorHandler`) and the application continues. Elmish's default handler writes to stderr, which is held back while the application runs and shown once it has ended.
+
+For a complete application, see [tuff-edit](src/tuff-edit/README.md), a small vim-like text editor in this repository.
 
 ## Versioning
 We are using [NerdBank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) and follow the version scheme: `<major>.<minor>.<git-depth>` for out releases.

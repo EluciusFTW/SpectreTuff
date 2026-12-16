@@ -22,7 +22,7 @@
     <Project Path="tests/SpectreTuff.Tests/SpectreTuff.Tests.fsproj" />
     <Project Path="tests/SpectreTuff.Elmish.Tests/SpectreTuff.Elmish.Tests.fsproj" />
   </Folder>
-  <Project Path="src/spectretuff-cli/SpectreTuff.Cli.fsproj">
+  <Project Path="src/tuff-edit/TuffEdit.fsproj">
     <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
     <Configuration Solution="Debug|x86" Project="Debug|Any CPU" />
     <Configuration Solution="Release|x64" Project="Release|Any CPU" />
